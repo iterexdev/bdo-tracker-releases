@@ -64,8 +64,13 @@ jobs:
       max-parallel: 2
       matrix:
         region: ${{ fromJSON(inputs.regions || '["na", "eu", "sea", "mena", "kr", "ru", "jp", "tw", "sa"]') }}
-    # The sweep is ~17 category requests plus per-item follow-ups, so a healthy
-    # run is minutes. This only stops a hung run from burning the budget.
+    # The sweep is ~17 category requests plus up to 1,500 per-item follow-ups:
+    # a healthy region builds in 2-10 min (measured 2026-12-12). The builder's
+    # own --deadline-minutes (Build step) ends a slow region on time and a dead
+    # one exits 75 within minutes, so this only stops a true hang. (From
+    # 2026-11-26 arsha's jp/tw answered every call with HTTP 500. Before the
+    # deadline and exit 75 existed, their retries ran ~83 min and this timeout
+    # cancelled the run every time.)
     timeout-minutes: 30
 
     env:
@@ -84,6 +89,9 @@ jobs:
       # `python tools/foo.py` puts tools/ on sys.path, not the repo root, so
       # `import bdo_tracker` needs this.
       PYTHONPATH: ${{ github.workspace }}
+      # Stream the builder's log. Piped stdout is block-buffered, so a job the
+      # timeout killed used to show NOTHING from the builder.
+      PYTHONUNBUFFERED: "1"
 
     steps:
       - uses: actions/checkout@v4
@@ -142,6 +150,10 @@ jobs:
           fi
 
       - name: Build the snapshot
+        # Backstop only: the builder's --deadline-minutes 15 below ends it
+        # first. Pass 1 checks the deadline between categories, and one
+        # category can take ~4 min of timeouts, hence the margin.
+        timeout-minutes: 24
         run: |
           set -euo pipefail
           # tools/build_price_snapshot.py is the ONE writer of these bytes
@@ -181,10 +193,26 @@ jobs:
             # enter the set until the id file is refreshed — say so out loud.
             echo "::warning::tools/price_item_ids.json is missing — coverage is frozen at whatever the previous publish carried plus the category sweep"
           fi
-          python tools/build_price_snapshot.py "${args[@]}"
+          # Stop fetching after 15 min: whatever was not reached keeps its
+          # previous price and as-of, and the log says how many.
+          args+=(--deadline-minutes 15)
+          rc=0
+          python tools/build_price_snapshot.py "${args[@]}" || rc=$?
+          if [ "$rc" -eq 75 ]; then
+            # EXIT_UNREACHABLE: not one item fetched, nothing written. Leave the
+            # last good asset live (its generated_at keeps ageing and the app's
+            # snapshot_max_age_hours decides when to stop trusting it) and say
+            # so on the run page instead of failing every hour of an outage.
+            echo "::warning::${REGION}: market source unreachable this run, nothing published; the last published ${ASSET} stays live"
+            echo "**${REGION}: market source unreachable, nothing published.** The last published \`${ASSET}\` stays live." >> "$GITHUB_STEP_SUMMARY"
+            echo "SKIP_PUBLISH=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          [ "$rc" -eq 0 ] || exit "$rc"
           test -s "$OUT"
 
       - name: Verify the exact bytes a client would download
+        if: env.SKIP_PUBLISH != '1'
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -242,6 +270,7 @@ jobs:
           PY
 
       - name: Publish (clobber the asset on the fixed tag)
+        if: env.SKIP_PUBLISH != '1'
         run: |
           set -euo pipefail
           if ! gh release view "$SNAPSHOT_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -261,7 +290,19 @@ jobs:
               --prerelease \
               --notes "Rolling market-price snapshot for BDO Loot Tracker. The asset on this tag is replaced in place by the price-snapshot workflow; the tag never moves so the app's configured URL keeps resolving. Not an app release — see the newest normal release for the installer."
           fi
-          gh release upload "$SNAPSHOT_TAG" "$OUT" \
-            --repo "$GITHUB_REPOSITORY" \
-            --clobber
+          # Retried: GitHub answers the odd HTTP 502 mid-upload (the 2026-12-07
+          # mena failure), and --clobber may already have deleted the old
+          # asset by then, so giving up would leave the region with no file.
+          for attempt in 1 2 3; do
+            if gh release upload "$SNAPSHOT_TAG" "$OUT" \
+                 --repo "$GITHUB_REPOSITORY" \
+                 --clobber; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::upload of ${ASSET} failed 3 times"
+              exit 1
+            fi
+            sleep $((attempt * 15))
+          done
           echo "published: https://github.com/${GITHUB_REPOSITORY}/releases/download/${SNAPSHOT_TAG}/${ASSET}"

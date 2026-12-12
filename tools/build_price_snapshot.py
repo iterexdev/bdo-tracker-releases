@@ -93,8 +93,11 @@ trailing backslash is not a continuation):
   python tools/build_price_snapshot.py --db tracker.sqlite --dry-run
 
 Exit codes: 0 published (or dry-run OK), 1 sanity gate refused the result,
-2 bad inputs (unreadable baseline, no ids, nothing fetched). Anything non-zero
-must fail the Action loudly rather than publish garbage.
+2 bad inputs (unreadable baseline, no ids), 75 the region's market source is
+unreachable (not a single item fetched; nothing written). Anything non-zero
+writes nothing. The Action fails the job on every code except 75, which it
+turns into a warning: the last published file stays live and keeps ageing,
+and the clients' snapshot_max_age_hours decides when it stops being trusted.
 """
 
 from __future__ import annotations
@@ -105,7 +108,7 @@ import os
 import sqlite3
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -157,6 +160,17 @@ DEFAULT_MAX_TAIL = 1500
 DEFAULT_EXTRA_TAIL = 0
 
 SOURCE_LABEL = "arsha.io/v2/{region} GetWorldMarketList + item"
+
+# sysexits EX_TEMPFAIL. Measured 2026-12-12: arsha's jp and tw answer every
+# request with HTTP 500 "probably blocked by Imperva" (since 2026-11-26), and a
+# dead region used to cost ~83 min of retries (1,500 calls x 4 tries x 15 s of
+# backoff / 6 workers) before reaching the "nothing fetched" exit, so the
+# Action's 30-min job timeout cancelled it every run.
+EXIT_UNREACHABLE = 75
+# Pass 2 stops once this many single-item answers have come back and EVERY one
+# failed, but only when pass 1 saw nothing either. A region that answered even
+# once is never cut short by this; it is only for a source that is down.
+DEAD_REGION_PROBE = 24
 
 
 @dataclass(frozen=True)
@@ -229,7 +243,7 @@ def ids_from_file(path: Path) -> set[int]:
 
 
 def sweep_categories(
-    region: str, categories: tuple[int, ...]
+    region: str, categories: tuple[int, ...], *, deadline: float | None = None
 ) -> tuple[dict[int, tuple[dict, datetime]], list[tuple[int, str]], dict[int, int]]:
     """(rows by item id, [(category, error)], {category: item count}).
 
@@ -237,12 +251,18 @@ def sweep_categories(
     simply fall through to their previous snapshot values in the merge, and the
     failure is reported in the summary (rule 5: never silently drop anything).
     Sequential: 17 requests is nothing next to pass 2, and walking them one at a
-    time is the gentlest thing to do to a WAF that already 103s under load."""
+    time is the gentlest thing to do to a WAF that already 103s under load.
+
+    `deadline` (time.monotonic()) skips the categories not yet started once it
+    passes; each is reported as a failure, so its items carry their baseline."""
     rows: dict[int, tuple[dict, datetime]] = {}
     failures: list[tuple[int, str]] = []
     counts: dict[int, int] = {}
     client = _http_client()
     for cat in categories:
+        if deadline is not None and time.monotonic() >= deadline:
+            failures.append((cat, "skipped: run deadline reached"))
+            continue
         url = LIST_URL.format(region=region, cat=cat)
         last_err: Exception | None = None
         for attempt in range(_RETRIES):
@@ -307,32 +327,63 @@ def classify_listing(item_id: int, row: dict, seen_at: datetime) -> Observation 
 
 
 def fetch_tail(
-    region: str, item_ids: list[int], workers: int
+    region: str,
+    item_ids: list[int],
+    workers: int,
+    *,
+    deadline: float | None = None,
+    give_up_after: int | None = None,
 ) -> tuple[dict[int, Observation], list[tuple[int, str]]]:
     """Single-item calls through market.py's own fetcher, so these entries are
     byte-for-byte the verdict the app would have reached on its own. Only the
     network call is concurrent, and the pool stays at market.py's deliberate
-    WAF-safe width."""
+    WAF-safe width.
+
+    Stops early, leaving the remaining ids in neither result (the caller
+    reports them; the merge carries their baseline), when `deadline`
+    (time.monotonic()) passes, or when `give_up_after` answers are in and
+    every one of them failed. Ids are handed to the pool only as slots free
+    up, so stopping costs at most one call per worker still in flight."""
     out: dict[int, Observation] = {}
     failures: list[tuple[int, str]] = []
     if not item_ids:
         return out, failures
-    executor = ThreadPoolExecutor(max_workers=min(workers, len(item_ids)))
-    futures = {executor.submit(_default_fetcher, region, i): i for i in item_ids}
+    width = min(workers, len(item_ids))
+    executor = ThreadPoolExecutor(max_workers=width)
+    queue = iter(item_ids)
+    in_flight: dict = {}
+
+    def fill() -> None:
+        while len(in_flight) < width:
+            item_id = next(queue, None)
+            if item_id is None:
+                return
+            in_flight[executor.submit(_default_fetcher, region, item_id)] = item_id
+
     try:
-        for future in as_completed(futures):
-            item_id = futures[future]
-            stamp = datetime.now(timezone.utc)
-            try:
-                price = future.result()
-            except NotMarketable:
-                out[item_id] = Observation(item_id, 0, True, stamp, "item")
-            except Exception as err:
-                # Reported, never dropped — the merge keeps this id's previous
-                # price and previous as-of stamp.
-                failures.append((item_id, f"{type(err).__name__}: {err}"))
-            else:
-                out[item_id] = Observation(item_id, int(price), False, stamp, "item")
+        if deadline is None or time.monotonic() < deadline:
+            fill()
+        while in_flight:
+            timeout = None if deadline is None else deadline - time.monotonic()
+            if timeout is not None and timeout <= 0:
+                break  # run deadline: whatever has not answered keeps its baseline
+            done, _ = wait(in_flight, timeout=timeout, return_when=FIRST_COMPLETED)
+            for future in done:
+                item_id = in_flight.pop(future)
+                stamp = datetime.now(timezone.utc)
+                try:
+                    price = future.result()
+                except NotMarketable:
+                    out[item_id] = Observation(item_id, 0, True, stamp, "item")
+                except Exception as err:
+                    # Reported, never dropped — the merge keeps this id's previous
+                    # price and previous as-of stamp.
+                    failures.append((item_id, f"{type(err).__name__}: {err}"))
+                else:
+                    out[item_id] = Observation(item_id, int(price), False, stamp, "item")
+            if give_up_after and not out and len(failures) >= give_up_after:
+                break  # every answer so far failed: the source is down
+            fill()
     finally:
         executor.shutdown(wait=False, cancel_futures=True)
     return out, failures
@@ -468,9 +519,22 @@ def main() -> int:
         help=f"pass-2 concurrency (default {_PREFETCH_WORKERS}, market.py's WAF-safe width)",
     )
     parser.add_argument(
+        "--deadline-minutes",
+        type=float,
+        default=0.0,
+        help="stop fetching this many minutes after start; every id not reached "
+        "keeps its baseline price and as-of, and the log says how many "
+        "(default 0 = no deadline). The Action sets it below its step timeout.",
+    )
+    parser.add_argument(
         "--dry-run", action="store_true", help="do everything except write the file"
     )
     args = parser.parse_args()
+    deadline = (
+        time.monotonic() + args.deadline_minutes * 60
+        if args.deadline_minutes > 0
+        else None
+    )
 
     region = args.region.strip().lower()
     out = args.out or (ROOT / "assets" / f"price_snapshot_{region}.json.gz")
@@ -544,7 +608,7 @@ def main() -> int:
     # MENA's direct category response uses a different wire format. Walk the
     # known item ids through the same per-item reader the app uses instead.
     categories = () if region == "mena" else MAIN_CATEGORIES
-    rows, cat_failures, counts = sweep_categories(region, categories)
+    rows, cat_failures, counts = sweep_categories(region, categories, deadline=deadline)
     observed: dict[int, Observation] = {}
     tail: list[int] = []
     for item_id, (row, seen_at) in rows.items():
@@ -559,7 +623,10 @@ def main() -> int:
         f" -> {len(observed)} decided, {len(tail)} zero-stock"
     )
     for cat, err in cat_failures:
-        print(f"          ! mainCategory={cat} unavailable after {_RETRIES} tries: {err}")
+        if err.startswith("skipped:"):
+            print(f"          ! mainCategory={cat} {err}")
+        else:
+            print(f"          ! mainCategory={cat} unavailable after {_RETRIES} tries: {err}")
     if cat_failures:
         print(
             "          ! those items fall back to their baseline values in the merge"
@@ -592,7 +659,13 @@ def main() -> int:
             f"          ! --max-tail {args.max_tail} left {dropped_target} target id(s)"
             " unfetched; they keep their baseline price and as-of"
         )
-    tail_obs, tail_failures = fetch_tail(region, plan, args.workers)
+    # Nothing answered in pass 1 (a dead region, or MENA, which has no pass 1):
+    # let pass 2 give up after DEAD_REGION_PROBE straight failures instead of
+    # retrying every planned id against a source that is down.
+    give_up = None if rows else DEAD_REGION_PROBE
+    tail_obs, tail_failures = fetch_tail(
+        region, plan, args.workers, deadline=deadline, give_up_after=give_up
+    )
     observed.update(tail_obs)
     if tail_failures:
         print(f"          ! {len(tail_failures)} single-item fetch(es) failed:")
@@ -600,6 +673,17 @@ def main() -> int:
             print(f"            {item_id}: {err}")
         if len(tail_failures) > 5:
             print(f"            … (+{len(tail_failures) - 5} more)")
+    not_called = len(plan) - len(tail_obs) - len(tail_failures)
+    if not_called:
+        why = (
+            f"the {args.deadline_minutes:g}-min run deadline was reached"
+            if deadline is not None and time.monotonic() >= deadline
+            else f"the first {len(tail_failures)} answers all failed"
+        )
+        print(
+            f"          ! {not_called} planned call(s) not made — {why};"
+            " they keep their baseline price and as-of"
+        )
 
     # ── merge ──
     candidates = target | set(observed)
@@ -615,14 +699,23 @@ def main() -> int:
         print(f"          no-data ids:    {_preview(report.missing_ids)}")
 
     if not observed:
-        # Not a coverage question — the pipeline is down. Republishing the
-        # baseline verbatim would be honest (kept as-ofs keep ageing) but it
-        # would also hide a total outage behind a green Action.
+        # Not a coverage question — the source is down. Nothing is written:
+        # republishing the baseline would restamp generated_at and make a dead
+        # region look fresh. The distinct code lets the Action say so as a
+        # warning and leave the last good file live, instead of a red run
+        # every hour for as long as the outage lasts.
+        age = (
+            f"generated {previous.generated_at.isoformat()}, {previous.age_hours():.1f} h old"
+            if previous
+            else "none published yet"
+        )
         print(
-            "FATAL: not a single item was fetched this run — arsha is unreachable",
+            f"UNREACHABLE: not a single item was fetched this run — {region}'s"
+            f" market source is down. Nothing written; the published snapshot"
+            f" stays as it is ({age}).",
             file=sys.stderr,
         )
-        return 2
+        return EXIT_UNREACHABLE
 
     if region == "mena" and previous is None and report.no_data:
         print("FATAL: first MENA snapshot must cover every target id", file=sys.stderr)
