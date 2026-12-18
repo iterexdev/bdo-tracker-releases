@@ -36,7 +36,7 @@
   --text:#C6CEDC;
   --dim:#909EB3;
   --silver:#E9F0FC;
-  /* grind violet, and the violet of the Twilight widget on AionJanis's stream */
+  /* grind violet */
   --violet:#A57DFF;
   --twitch:#9146FF;
   /* honey: the big-drop moment only */
@@ -305,7 +305,8 @@ main [id]{scroll-margin-top:33px}  /* the pinned top strip */
 .points p{margin:6px 0 0;color:var(--dim)}
 .points .toast{margin-top:14px;width:min(100%,336px);border-radius:12px}
 .points li.has-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
-.points .dropcard{width:118px;height:auto;filter:drop-shadow(0 14px 26px rgba(0,0,0,.6))}
+.points .dropcard{width:148px;height:auto;filter:drop-shadow(0 14px 26px rgba(0,0,0,.6))}
+.points .graph{display:block;margin-top:16px;width:min(100%,480px);height:auto;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55))}
 @media (max-width:820px){.play{grid-template-columns:1fr}.play figure{max-width:420px}}
 
 /* after you stop */
@@ -578,7 +579,7 @@ footer a:hover{color:var(--silver)}
     </div>
     <div class="play">
       <figure>
-        <img src="assets/app-live.webp" alt="The live window at Orbita Castle: 2.203B silver per hour after tax, 15% ahead of the usual there with an A grade, the Level 53 badge beside the rate, a chart of the hour with each rare marked, and every item listed with its quantity and value." width="396" height="704" loading="lazy">
+        <img src="assets/app-live.webp" alt="The live window at Orbita Castle: 2.20B silver per hour after tax, inside the usual range there and 15% over average with an A grade, the Level 53 badge beside the rate, a chart of the hour with each rare marked, and every item listed with its quantity and value." width="396" height="704" loading="lazy">
       </figure>
       <ul class="points">
         <li>
@@ -590,7 +591,7 @@ footer a:hover{color:var(--silver)}
           <p>Trash, rares and everything in between, sorted by what it's worth. Counts it isn't sure of get a ≈ so you can check them.</p>
         </li>
         <li class="has-card">
-          <img class="dropcard" src="assets/app-drop-card.webp" alt="A Holo card flipping in on the live window: Twilight of the End – Ring, 550M." width="146" height="188" loading="lazy">
+          <img class="dropcard" src="assets/app-drop-card.webp" alt="A Holo card flipping in on the live window: Twilight of the End – Ring, 550M." width="246" height="366" loading="lazy">
           <div>
             <h3>Big drops flip in as cards</h3>
             <p>Anything worth 100M+ flips in as a card, then files into the list. Holo at 250M+, Prismatic at 1B+, and every whole billion in a session gets a banner.</p>
@@ -599,6 +600,11 @@ footer a:hover{color:var(--silver)}
         <li>
           <h3>A grade for your pace</h3>
           <p>An S, A, B or C sits beside your silver per hour, graded against your usual at that spot, with a green streak while you beat it. Your level badge fills up as you earn.</p>
+        </li>
+        <li>
+          <h3>A live graph of your run</h3>
+          <p>Your silver pace, minute by minute, in its own window. The line goes green when you beat your usual, rares spike it with their icon, and Stop replays the whole run. It works as an OBS source too.</p>
+          <img class="graph" src="assets/app-live-graph.webp" alt="The Live Graph at Orbita Castle: 2.19B silver per hour after 72 minutes, the line mostly above the usual 1.92B, a green spike with the item's icon for each rare, markers at 250M, 500M, 1B and 2B, and a Hot streak at the end." width="480" height="184" loading="lazy">
         </li>
         <li>
           <h3>Stays out of your way</h3>
@@ -619,14 +625,14 @@ footer a:hover{color:var(--silver)}
       <img src="assets/app-history.webp" alt="The History page: 76 sessions grouped by day and week, each with its post-tax silver, silver per hour and trash per hour, above totals for sessions, time tracked and lifetime silver." width="2200" height="1531" loading="lazy">
     </div>
     <div class="card-row flip">
-      <img src="assets/app-run-card.webp" alt="The Run complete card for a 3 hour 21 minute Orbita Castle run: 7.18B after tax, an A grade at 1.12 times the usual there, a level up to Level 53, a new Holo card for a JIN Crystal of Dusky Ruin and the Night owl badge." width="1824" height="736" loading="lazy">
+      <img src="assets/app-run-card.webp" alt="The Run complete card for a 3 hour 21 minute Orbita Castle run: 7.19B after tax, an A grade at 1.12 times the usual there, a level up to Level 53, a new Holo card for a JIN Crystal of Dusky Ruin and the Night owl badge." width="1824" height="736" loading="lazy">
       <div>
         <h3>See what your run earned</h3>
         <p>Save a run and a Run complete card sits right under Start: the silver, a grade against your usual there, the XP it earned, and any new rare cards and badges. One click opens its Loot Card or its place in History.</p>
       </div>
     </div>
     <div class="card-row">
-      <img src="assets/app-loot-card.webp" alt="A Loot Card for the same Orbita Castle run: 7.18B after tax, 2.14B per hour, the Level 53 badge, and the haul led by a JIN Crystal of Dusky Ruin at 800M." width="1200" height="675" loading="lazy">
+      <img src="assets/app-loot-card.webp" alt="A Loot Card for the same Orbita Castle run: 7.19B after tax, 2.14B per hour, the Level 53 badge, and the haul led by a JIN Crystal of Dusky Ruin at 800M." width="1200" height="675" loading="lazy">
       <div>
         <h3>Good hour? Post it.</h3>
         <p>Every session makes a Loot Card with your level and favorite badge on it. Copy it and paste it straight into Discord, or save it as an image.</p>
@@ -651,28 +657,28 @@ footer a:hover{color:var(--silver)}
       <div class="tour-panels">
         <div class="tour-panel" role="tabpanel" id="panel-lv-home" aria-labelledby="tab-lv-home" style="--c:#E9F0FC">
           <figure><a href="assets/app-home.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-home.webp" alt="Home in the Enhanced look: Level 53 Silver Knight with the Night owl badge featured, 152.1B lifetime silver after tax, silver per week for the last 12 weeks, the latest Orbita Castle run, best hour, biggest run, richest item, a 6 day streak, this week's bounties and a luck gauge for each chase rare at Orbita Castle." width="2000" height="1392" loading="lazy"></a></figure>
-          <div class="tour-copy"><h3>Your level, bounties and streak, right on Home</h3><p>The Enhanced look puts your level and title on Home, with a level for every activity, three weekly bounties, your play streak and a luck gauge for every chase rare at your spot. Your records sit right under your silver chart.</p><ul><li>New bounties every Monday.</li><li>Luck shows how long each rare has been dry against its usual wait.</li><li>Prefer the original look? Classic is one click away in Settings.</li></ul></div>
+          <div class="tour-copy"><h3>Your level, bounties and streak, right on Home</h3><p>The Enhanced look puts your level and title on Home, with three weekly bounties, your play streak and a luck gauge for every chase rare at your spot. Every activity has its own level in the side menu. Your records sit right under your silver chart.</p><ul><li>New bounties every Monday.</li><li>Luck shows how long each rare has been dry against its usual wait.</li><li>Prefer the original look? Classic is one click away in Settings.</li></ul></div>
         </div>
         <div class="tour-panel" role="tabpanel" id="panel-lv-levels" aria-labelledby="tab-lv-levels" style="--c:#4ADE80">
           <div class="views" role="group" aria-label="Levels and Badges views"><button type="button" data-show="lv-0" aria-pressed="true">Levels</button><button type="button" data-show="lv-1" aria-pressed="false">Badges</button></div>
-          <figure data-view="lv-0"><a href="assets/app-levels.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-levels.webp" alt="Levels and Badges: Silver Knight at Level 53 with 152.11B lifetime silver and 5.36B to Level 54, the level badges from Prospector at Level 10 to Silver Sovereign at 100, and six gem badges past it up to Level 160." width="2000" height="1392" loading="lazy"></a></figure>
-          <figure data-view="lv-1"><a href="assets/app-badges.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-badges.webp" alt="The Badges card: 13 of 33 earned, the newest Night owl. Each badge shows its art, what it takes, and when you earned it or how close you are, and any earned badge can be featured on Home." width="2000" height="1392" loading="lazy"></a></figure>
-          <div class="tour-copy"><h3>One XP for every silver, and no level cap</h3><p>Every run you save earns XP, one for every silver you take home. Every 10 levels brings a new title and a collectible badge, each its own metal or gem, gaining swords, wings and a crown as you climb.</p><ul><li>Level 10 takes 1B lifetime silver and level 100 takes 1T. Six more gems wait past it.</li><li>33 more badges for things you do, each with its own art. The ones you haven't earned fill up as you get closer.</li><li>Pick a favorite to show on Home and on your Loot Cards.</li></ul></div>
+          <figure data-view="lv-0"><a href="assets/app-levels.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-levels.webp" alt="Levels and Badges: Silver Knight at Level 53 with 152.11B lifetime silver and 5.35B to Level 54, the level badges from Prospector at Level 10 to Silver Sovereign at 100, and six gem badges past it up to Level 160." width="2000" height="1392" loading="lazy"></a></figure>
+          <figure data-view="lv-1"><a href="assets/app-badges.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-badges.webp" alt="The Badges card: 13 of 35 earned, the newest Night owl. Each badge shows its art, what it takes, and when you earned it or how close you are, and any earned badge can be featured on Home." width="2000" height="1392" loading="lazy"></a></figure>
+          <div class="tour-copy"><h3>One XP for every silver, and no level cap</h3><p>Every run you save earns XP, one for every silver you take home. Every 10 levels brings a new title and a collectible badge, each its own metal or gem, gaining swords, wings and a crown as you climb.</p><ul><li>Level 10 takes 1B lifetime silver and level 100 takes 1T. Six more gems wait past it.</li><li>35 more badges for things you do, each with its own art. The ones you haven't earned fill up as you get closer.</li><li>Pick a favorite to show on Home and on your Loot Cards.</li></ul></div>
         </div>
         <div class="tour-panel" role="tabpanel" id="panel-lv-binder" aria-labelledby="tab-lv-binder" style="--c:#7DD3FC">
           <div class="views" role="group" aria-label="Rare binder views"><button type="button" data-show="bind-0" aria-pressed="true">By spot</button><button type="button" data-show="bind-1" aria-pressed="false">All rares</button></div>
-          <figure data-view="bind-0"><a href="assets/app-binder.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-binder.webp" alt="The rare binder by spot: 17 of 177 rares found, a key to the Rare, Holo and Prismatic finishes, and Orbita Castle's set at 9 of 11, with the two cards still to find showing their odds." width="2000" height="1392" loading="lazy"></a></figure>
+          <figure data-view="bind-0"><a href="assets/app-binder.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-binder.webp" alt="The rare binder by spot: 17 of 182 rares found, a key to the Rare, Holo and Prismatic finishes, and Orbita Castle's set at 9 of 11, with the two cards still to find showing their odds." width="2000" height="1392" loading="lazy"></a></figure>
           <figure data-view="bind-1"><a href="assets/app-binder-all.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-binder-all.webp" alt="The rare binder's All rares view: every rare found, newest first, each with the spot it dropped at, then the ones still to find at your spots, likeliest first." width="2000" height="1392" loading="lazy"></a></figure>
           <div class="tour-copy"><h3>Every rare in the game, on one wall</h3><p>Every rare has a slot, grouped by the spot it drops at, so each empty card tells you where to go and the odds. Click a card you own to open the run you got it on.</p><ul><li>A card's finish is what one piece sells for: Rare, Holo at 250M+, Prismatic at 1B+.</li><li>Switch to All rares to see each rare once, with where it drops.</li><li>Complete a spot's set for the Full set badge.</li></ul></div>
         </div>
         <div class="tour-panel" role="tabpanel" id="panel-lv-themes" aria-labelledby="tab-lv-themes" style="--c:#A57DFF">
           <div class="views" role="group" aria-label="Art theme views"><button type="button" data-show="art-0" aria-pressed="true">All eight</button><button type="button" data-show="art-1" aria-pressed="false">Storm Sea</button><button type="button" data-show="art-2" aria-pressed="false">Ancient Machina</button><button type="button" data-show="art-3" aria-pressed="false">Moonlit Grove</button><button type="button" data-show="art-4" aria-pressed="false">Stream windows</button></div>
           <figure data-view="art-0"><a href="assets/app-themes.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-themes.webp" alt="The art theme picker: Enhanced in use; Desert Night, Ink &amp; Paper, Moonlit Grove, Storm Sea and Ancient Machina unlocked; Mountain Crown, Eclipse and Silver Sovereign still locked, each showing how close you are." width="2000" height="918" loading="lazy"></a></figure>
-          <figure data-view="art-1"><a href="assets/app-theme-sea.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-theme-sea.webp" alt="Home in the Storm Sea theme: a compass rose and a lighthouse over storm swells, behind the level and lifetime silver." width="2000" height="1392" loading="lazy"></a></figure>
-          <figure data-view="art-2"><a href="assets/app-theme-machina.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-theme-machina.webp" alt="Home in the Ancient Machina theme: glyph rings and stone circuitry, behind the level and lifetime silver." width="2000" height="1392" loading="lazy"></a></figure>
-          <figure data-view="art-3"><a href="assets/app-theme-grove.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-theme-grove.webp" alt="Home in the Moonlit Grove theme: pines under a full moon, behind the level and lifetime silver." width="2000" height="1392" loading="lazy"></a></figure>
+          <figure data-view="art-1"><a href="assets/app-theme-sea.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-theme-sea.webp" alt="Levels &amp; Badges in the Storm Sea theme: a compass rose and a lighthouse over storm swells, behind your level." width="2000" height="1392" loading="lazy"></a></figure>
+          <figure data-view="art-2"><a href="assets/app-theme-machina.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-theme-machina.webp" alt="Levels &amp; Badges in the Ancient Machina theme: a glyph ring and stone circuitry, behind your level." width="2000" height="1392" loading="lazy"></a></figure>
+          <figure data-view="art-3"><a href="assets/app-theme-grove.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-theme-grove.webp" alt="Levels &amp; Badges in the Moonlit Grove theme: pines under a full moon, behind your level." width="2000" height="1392" loading="lazy"></a></figure>
           <figure class="stage wide" data-view="art-4"><img src="assets/app-stream-themes.webp" alt="The live window in three art themes side by side: Desert Night, Ink &amp; Paper, and Moonlit Grove, each with its scene under the numbers." width="1800" height="1019" loading="lazy"></figure>
-          <div class="tour-copy"><h3>Unlock eight art themes as you level up</h3><p>From Desert Night at level 10 to Silver Sovereign at 100. Each one restyles the whole app and brings its own scene to your live window, Twilight overlay and Live Graph, always under your numbers.</p><ul><li>Hover a tile to preview it, then click to switch. No restart.</li><li>Your stream windows can keep a theme of their own, even mid-run.</li><li>Money stays silver and gains stay green in every theme.</li></ul></div>
+          <div class="tour-copy"><h3>Unlock eight art themes as you level up</h3><p>From Desert Night at level 10 to Silver Sovereign at 100. Each one restyles the whole app and brings its own scene to your live window and Live Graph, always under your numbers.</p><ul><li>Hover a tile to preview it, then click to switch. No restart.</li><li>Your stream windows can keep a theme of their own, even mid-run.</li><li>Money stays silver and gains stay green in every theme.</li></ul></div>
         </div>
       </div>
     </div>
@@ -690,7 +696,6 @@ footer a:hover{color:var(--silver)}
         <button class="tour-tab" type="button" role="tab" id="tab-enh" aria-controls="panel-enh" aria-selected="true" style="--c:#E879C7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18M10 3 8 9l4 12 4-12-2-6"/></svg><b>Enhancement</b><span>Taps, pity and luck</span></button>
         <button class="tour-tab" type="button" role="tab" id="tab-goals" aria-controls="panel-goals" aria-selected="false" style="--c:#E9F0FC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg><b>Goals</b><span>Plans that fill themselves</span></button>
         <button class="tour-tab" type="button" role="tab" id="tab-mat" aria-controls="panel-mat" aria-selected="false" style="--c:#8EA4C6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg><b>Materials</b><span>Stock and craft planner</span></button>
-        <button class="tour-tab" type="button" role="tab" id="tab-twi" aria-controls="panel-twi" aria-selected="false" style="--c:#A57DFF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><b>Twilight tracker</b><span>Your stockpile, on screen</span></button>
         <button class="tour-tab" type="button" role="tab" id="tab-spots" aria-controls="panel-spots" aria-selected="false" style="--c:#E9F0FC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-8M11 20V5M17 20v-5M3 20h18"/></svg><b>Top Spots</b><span>Community rates vs yours</span></button>
       </div>
       <div class="tour-panels">
@@ -698,7 +703,7 @@ footer a:hover{color:var(--silver)}
           <div class="views" role="group" aria-label="Enhancement views"><button type="button" data-show="enh-0" aria-pressed="true">Gear</button><button type="button" data-show="enh-1" aria-pressed="false">Track</button><button type="button" data-show="enh-2" aria-pressed="false">Climb planner</button></div>
           <figure data-view="enh-0"><a href="assets/app-enh-gear.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-enh-gear.webp" alt="Enhancement, Gear view: thirteen equipped pieces in a ring around a gear score of 806, with AP, DP, total value and the tracked pieces list." width="2000" height="1392" loading="lazy"></a></figure>
           <figure data-view="enh-1"><a href="assets/app-enh-track.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-enh-track.webp" alt="Enhancement, Track view: a Kharazad Earring going for PEN at failstack 165, 33.425% odds, 2.52B a tap, Failed and Success buttons, and the Ancient Anvil at 3 of 10." width="2000" height="1392" loading="lazy"></a></figure>
-          <figure data-view="enh-2"><a href="assets/app-enh-tools.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-enh-tools.webp" alt="Enhancement, Tools view: the climb planner showing 48.83B saved against full pity, spent versus left at pity, the biggest wall left and cost per level." width="2000" height="1392" loading="lazy"></a></figure>
+          <figure data-view="enh-2"><a href="assets/app-enh-tools.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-enh-tools.webp" alt="Enhancement, Tools view: the climb planner showing 48.8B saved against full pity, spent versus left at pity, the biggest wall left and cost per level." width="2000" height="1392" loading="lazy"></a></figure>
           <div class="tour-copy"><h3>Log every tap and see what your luck really cost</h3><p>Log a tap with one click. The tracker carries your failstack, shows the odds and what the tap costs at your cron price, counts your Ancient Anvil pity, and tells you whether you've really been unlucky.</p><ul><li>Your gear laid out like the game's window, with gear score and total value. Import it from Garmoth.</li><li>A luck audit: where you rank against players on the same odds, and what that luck cost in silver.</li><li>The climb planner prices your whole path against full pity, no logging needed.</li></ul></div>
         </div>
         <div class="tour-panel" role="tabpanel" id="panel-goals" aria-labelledby="tab-goals" style="--c:#E9F0FC">
@@ -710,10 +715,6 @@ footer a:hover{color:var(--silver)}
           <figure data-view="mat-0"><a href="assets/app-mat-planner.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-mat-planner.webp" alt="Materials, Planner: 13 crafts of Seafood Cron Meal possible now, capped by Balenos Meal, with each ingredient's stock and a Craftable now list ranked by profit." width="2000" height="1392" loading="lazy"></a></figure>
           <figure data-view="mat-1"><a href="assets/app-mat-stock.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-mat-stock.webp" alt="Materials, My materials: a stock table with quantity, unit price, value, recipes each item is used in, and the bottleneck column." width="2000" height="1392" loading="lazy"></a></figure>
           <div class="tour-copy"><h3>Know what your storage can make</h3><p>Keep track of what's in storage and what it's worth. Type it in, or import it from a storage screenshot and review every change first. The planner shows how many of any cooking or alchemy recipe you can make now, and which ingredient holds you back.</p><ul><li>Craftable now ranks everything your stock can make by profit after tax.</li><li>Say how many you want to make and get a shopping list for what you're short.</li><li>Saving a cooking or alchemy session takes out what you used.</li></ul></div>
-        </div>
-        <div class="tour-panel" role="tabpanel" id="panel-twi" aria-labelledby="tab-twi" style="--c:#A57DFF">
-          <figure class="stage"><img src="assets/app-twilight.webp" alt="The Twilight reserves overlay tracking all four pieces: Ring V at 18 of 25, Earring IV at 11 of 20, Belt III complete, Necklace II at 4 of 12, with 2 this session at 0.8 an hour." width="1126" height="668" loading="lazy"></figure>
-          <div class="tour-copy"><h3>Count your Twilight pieces toward each upgrade</h3><p>Saving Twilight of the End pieces for your next enhancement? The Twilight reserves overlay counts what you've stocked against the target you set for each piece, on top of your game or on your stream.</p><ul><li>Ring, Earring, Belt and Necklace, each at the level you're going for.</li><li>Turn on auto-add and every Twilight the tracker counts goes on the pile.</li><li>Optional stats: Twilights this session, per hour, and time since the last one.</li></ul></div>
         </div>
         <div class="tour-panel" role="tabpanel" id="panel-spots" aria-labelledby="tab-spots" style="--c:#E9F0FC">
           <figure><a href="assets/app-topspots.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-topspots.webp" alt="Top Spots: grind spots ranked by community silver per hour, with your own rate beside each, AP/DP requirements, confidence bars and three pick cards." width="2000" height="1392" loading="lazy"></a></figure>
@@ -749,7 +750,7 @@ footer a:hover{color:var(--silver)}
     <ul class="extras">
       <li><b>Race your best</b><span>The live window paces your silver per hour against your best run at that spot and shows where you're headed.</span></li>
       <li><b>Boss timer on every page</b><span>The next world boss and the day/night countdown sit at the top of the app and in the live window. Hover it for the next three spawns.</span></li>
-      <li><b>OBS overlays</b><span>Add the live tracker, Twilight reserves or boss timer to your stream as OBS browser sources. They wear your art theme too.</span></li>
+      <li><b>OBS overlays</b><span>Add the live tracker, Live Graph or boss timer to your stream as OBS browser sources. They wear your art theme too.</span></li>
       <li><b>Hotkeys</b><span>F9 starts or stops a session, F10 pauses it. Rebind them in Settings.</span></li>
       <li><b>Starts itself</b><span>Turn on auto-start and a grinding run begins with your first drop. It also works out which spot you're at.</span></li>
       <li><b>Pause without penalty</b><span>Paused time doesn't count against your silver per hour, and it can pause itself when the drops stop.</span></li>
