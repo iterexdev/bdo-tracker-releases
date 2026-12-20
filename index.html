@@ -307,6 +307,7 @@ main [id]{scroll-margin-top:33px}  /* the pinned top strip */
 .points li.has-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
 .points .dropcard{width:148px;height:auto;filter:drop-shadow(0 14px 26px rgba(0,0,0,.6))}
 .points .graph{display:block;margin-top:16px;width:min(100%,480px);height:auto;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55))}
+.points .tracker{display:block;margin-top:16px;width:min(100%,440px);height:auto;border-radius:12px;border:1px solid var(--rule);box-shadow:0 14px 26px rgba(0,0,0,.45)}
 @media (max-width:820px){.play{grid-template-columns:1fr}.play figure{max-width:420px}}
 
 /* after you stop */
@@ -607,6 +608,11 @@ footer a:hover{color:var(--silver)}
           <img class="graph" src="assets/app-live-graph.webp" alt="The Live Graph at Orbita Castle: 2.19B silver per hour after 72 minutes, the line mostly above the usual 1.92B, a green spike with the item's icon for each rare, markers at 250M, 500M, 1B and 2B, and a Hot streak at the end." width="480" height="184" loading="lazy">
         </li>
         <li>
+          <h3>Your goals, counting live</h3>
+          <p>Put a goal on screen and watch it fill as drops land: a Strip, a Card, or a Stack of up to three. Silver goals count your loot as you earn it. It works as an OBS source too.</p>
+          <img class="tracker" src="assets/app-goal-tracker.webp" alt="The goal tracker as a Stack over an evening scene: Despair for Fallen God TET at 96 of 150 with +4 this run, a Sovereign Jordun fund at about 34.13B of 45.00B with about 905.70M of loot this run and about 6 runs left, and an Arduanatt dream horse at 3 of 4 steps." width="450" height="272" loading="lazy">
+        </li>
+        <li>
           <h3>Stays out of your way</h3>
           <p>Pick an accent color or an art theme you've unlocked, fade the background, pin it on top, or shrink it to a single strip. Your stream windows can keep a theme of their own.</p>
         </li>
@@ -707,10 +713,11 @@ footer a:hover{color:var(--silver)}
           <div class="tour-copy"><h3>Log every tap and see what your luck really cost</h3><p>Log a tap with one click. The tracker carries your failstack, shows the odds and what the tap costs at your cron price, counts your Ancient Anvil pity, and tells you whether you've really been unlucky.</p><ul><li>Your gear laid out like the game's window, with gear score and total value. Import it from Garmoth.</li><li>A luck audit: where you rank against players on the same odds, and what that luck cost in silver.</li><li>The climb planner prices your whole path against full pity, no logging needed.</li></ul></div>
         </div>
         <div class="tour-panel" role="tabpanel" id="panel-goals" aria-labelledby="tab-goals" style="--c:#E9F0FC">
-          <div class="views" role="group" aria-label="Goals views"><button type="button" data-show="goals-0" aria-pressed="true">Your goals</button><button type="button" data-show="goals-1" aria-pressed="false">A goal's page</button></div>
-          <figure data-view="goals-0"><a href="assets/app-goals.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-goals.webp" alt="Goals: four goals on top, a Crystallized Despair stockpile at 92 of 150 as the focus, an Arduanatt dream horse at 3 of 4 steps, a Sovereign Jordun fund at 27.90B of 45.00B and a paused Ornette's Spirit Essence, one finished goal, and the catalog right under them with a search of 347 goals, category filters and popular long-term goals." width="2000" height="1392" loading="lazy"></a></figure>
-          <figure data-view="goals-1"><a href="assets/app-goal.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-goal.webp" alt="A goal's own page: Despair for Fallen God TET at 92 of 150, 58 to go, about 7 more Hexe Sanctuary runs at your pace, a progress chart from Sep 8 to Sep 22, and the five saved runs that moved it." width="2000" height="1392" loading="lazy"></a></figure>
-          <div class="tour-copy"><h3>Give your next session a purpose</h3><p>Hundreds of ready-made goals sit right on the page, from treasures and dream horses to Sovereign gear and every cooking and alchemy recipe. Or set your own item or silver target. Loot from the sessions you save fills your goals automatically.</p><ul><li>Every goal has its own page: a progress chart, about how many more runs at your pace, and the runs that moved it.</li><li>Checklists with game art, guide links and a clear next step. Shares stock with Materials, so nothing is counted twice.</li><li>A focus goal, silver targets, and a short moment when you finish one.</li></ul></div>
+          <div class="views" role="group" aria-label="Goals views"><button type="button" data-show="goals-0" aria-pressed="true">Your goals</button><button type="button" data-show="goals-1" aria-pressed="false">A goal's page</button><button type="button" data-show="goals-2" aria-pressed="false">Goal tracker</button></div>
+          <figure data-view="goals-0"><a href="assets/app-goals.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-goals.webp" alt="Goals: four goals on top, a Crystallized Despair stockpile at 92 of 150 as the focus, an Arduanatt dream horse at 3 of 4 steps, a Sovereign Jordun fund at about 33.23B of 45.00B and a paused Ornette's Spirit Essence, one finished goal, and the catalog right under them with a search of 347 goals, category filters and popular long-term goals." width="2000" height="1392" loading="lazy"></a></figure>
+          <figure data-view="goals-1"><a href="assets/app-goal.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-goal.webp" alt="A goal's own page: Despair for Fallen God TET at 92 of 150, 58 to go, about 7 more Hexe Sanctuary runs at your pace, a progress chart from Sep 8 to Sep 22, the five saved runs that moved it, and a switch to show it on the goal tracker." width="2000" height="1392" loading="lazy"></a></figure>
+          <figure data-view="goals-2"><a href="assets/app-goal-tracker-setup.webp" target="_blank" rel="noopener" aria-label="Open full size"><img src="assets/app-goal-tracker-setup.webp" alt="The goal tracker over an evening scene, a Card counting Despair for Fallen God TET at 96 of 150 with +4 this run, and its settings window beside it: a search for Caphras Stone with a target of 2,000 and a Track it button, Strip, Card and Stack layouts, This run's gain and Runs left switches, a Copy OBS link button and a live preview." width="2000" height="1392" loading="lazy"></a></figure>
+          <div class="tour-copy"><h3>Give your next session a purpose</h3><p>Hundreds of ready-made goals sit right on the page, from treasures and dream horses to Sovereign gear and every cooking and alchemy recipe. Or set your own item or silver target. Loot from the sessions you save fills your goals automatically.</p><ul><li>Every goal has its own page: a progress chart, about how many more runs at your pace, and the runs that moved it.</li><li>The goal tracker counts your goals up live as drops land, in game and on stream. Search any item, a ready-made goal or Silver, set a target and press Track it.</li><li>Checklists with game art and guide links, a focus goal, and a short moment when you finish one. Shares stock with Materials, so nothing is counted twice.</li></ul></div>
         </div>
         <div class="tour-panel" role="tabpanel" id="panel-mat" aria-labelledby="tab-mat" style="--c:#8EA4C6">
           <div class="views" role="group" aria-label="Materials views"><button type="button" data-show="mat-0" aria-pressed="true">Planner</button><button type="button" data-show="mat-1" aria-pressed="false">My materials</button></div>
@@ -752,7 +759,7 @@ footer a:hover{color:var(--silver)}
     <ul class="extras">
       <li><b>Race your best</b><span>The live window paces your silver per hour against your best run at that spot and shows where you're headed.</span></li>
       <li><b>Boss timer on every page</b><span>The next world boss and the day/night countdown sit at the top of the app and in the live window. Hover it for the next three spawns.</span></li>
-      <li><b>OBS overlays</b><span>Add the live tracker, Live Graph or boss timer to your stream as OBS browser sources. They wear your art theme too.</span></li>
+      <li><b>OBS overlays</b><span>Add the live tracker, Live Graph, goal tracker or boss timer to your stream as OBS browser sources. They wear your art theme too.</span></li>
       <li><b>Hotkeys</b><span>F9 starts or stops a session, F10 pauses it. Rebind them in Settings.</span></li>
       <li><b>Starts itself</b><span>Turn on auto-start and a grinding run begins with your first drop. It also works out which spot you're at.</span></li>
       <li><b>Pause without penalty</b><span>Paused time doesn't count against your silver per hour, and it can pause itself when the drops stop.</span></li>
